@@ -9,6 +9,7 @@ FLATHUB="${FLATHUB:-no}"
 fedora_ver="$(rpm -E %fedora)"
 enabled_repos="$(dnf -C repolist --enabled -q 2>/dev/null | awk '$1 == "repo" && $2 == "id" {next} NF {print $1}' || true)"
 
+# Check if a DNF repo ID matches an enabled entry in $enabled_repos.
 repo_is_enabled() {
     grep -Fxq "$1" <<< "$enabled_repos"
 }
@@ -17,6 +18,7 @@ repo_rpms=()
 dnf_opts=()
 repos_disabled=0
 
+# Queue install, enable, or disable actions for an RPM Fusion repo pair.
 sync_rpmfusion() {
     local name="$1" want="$2"
     local pkg="${name}-release"

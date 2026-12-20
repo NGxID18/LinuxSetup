@@ -4,15 +4,18 @@ set -euo pipefail
 _SETUP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$_SETUP_DIR/../../tui.sh"
 
+# Check if a DNF repo ID matches an enabled entry in $enabled_repos.
 _is_dnf_repo_enabled() {
     grep -Fxq "$1" <<< "$enabled_repos"
 }
 
+# Check if flatpak is installed and the flathub remote is enabled.
 _is_flathub_enabled() {
     command -v flatpak >/dev/null 2>&1 \
         && flatpak remotes --columns=name 2>/dev/null | grep -Fxq "flathub"
 }
 
+# Detect active repos, prompt user selection, and export yes/no flags.
 setup_repos() {
     local enabled_repos=""
     if command -v dnf >/dev/null 2>&1; then
