@@ -31,17 +31,6 @@ for plugin in \
     fi
 done
 
-if [ -d "/opt/cuda" ]; then
-    export CUDA_HOME="/opt/cuda"
-elif [ -d "/usr/local/cuda" ]; then
-    export CUDA_HOME="/usr/local/cuda"
-fi
-
-if [ -n "${CUDA_HOME:-}" ]; then
-    export PATH="$CUDA_HOME/bin:$PATH"
-    export LD_LIBRARY_PATH="$CUDA_HOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-fi
-
 bindkey -e
 bindkey "^[[H" beginning-of-line
 bindkey "^[[F" end-of-line
