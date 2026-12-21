@@ -70,8 +70,9 @@ if [ ! -s "$DISTRO_DIR/setup.sh" ]; then
     exit 1
 fi
 
-# Source setup.sh so exported choices remain available for subsequent scripts.
+# 1) Collect user choices via the distro's setup.sh (sourced so exported flags stay in this shell).
 source "$DISTRO_DIR/setup.sh"
 
+# 2) Ask for sudo once after setup succeeds, then run each install stage using those flags.
 sudo -v
 "$DISTRO_DIR/repo.sh"
