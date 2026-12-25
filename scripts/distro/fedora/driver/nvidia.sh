@@ -59,9 +59,9 @@ if mokutil --sb-state 2>/dev/null | grep -i "enabled" >/dev/null; then
     else
         echo ""
         echo "==> [ACTION REQUIRED] MOK Key Enrollment For Secure Boot"
-        echo "    Next, mokutil will ask you to create a temporary password (twice)."
-        echo "    This is NOT your sudo password. Use simple letters/numbers only"
-        echo "    because MokManager always uses a US QWERTY layout after reboot."
+        echo "    Next, mokutil will ask you to create a one-time password (twice)."
+        echo "    This is NOT your sudo password. Minimum 8 characters (8-16 allowed)."
+        echo "    Recommended: 12345678 (easy to type; MokManager uses US QWERTY)."
         echo ""
 
         mok_imported="no"

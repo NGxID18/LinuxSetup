@@ -287,6 +287,7 @@ setup_flatpak_apps() {
     FP_SHOWTIME="no"
     FP_TEXT_EDITOR="no"
     FP_CALCULATOR="no"
+    FP_PAPERS="no"
     FP_LIBREWOLF="no"
 
     if [ "${FLATHUB:-no}" = "yes" ]; then
@@ -305,6 +306,7 @@ setup_flatpak_apps() {
             "org.gnome.Showtime"
             "org.gnome.TextEditor"
             "org.gnome.Calculator"
+            "org.gnome.Papers"
             "io.gitlab.librewolf-community"
         )
         local -a labels=(
@@ -317,9 +319,10 @@ setup_flatpak_apps() {
             "Showtime           - GNOME Video Player"
             "Text Editor        - GNOME Text Editor"
             "Calculator         - GNOME Calculator"
+            "Papers             - GNOME Document Viewer (PDF)"
             "LibreWolf          - Privacy Browser"
         )
-        local -a states=(0 0 0 0 0 0 0 0 0 0)
+        local -a states=(0 0 0 0 0 0 0 0 0 0 0)
         local i
         for ((i = 0; i < ${#ids[@]}; i++)); do
             if grep -Fxq "${ids[$i]}" <<< "$installed_flatpaks"; then
@@ -338,10 +341,11 @@ setup_flatpak_apps() {
         if [ "${states[6]}" -eq 1 ]; then FP_SHOWTIME="yes"; fi
         if [ "${states[7]}" -eq 1 ]; then FP_TEXT_EDITOR="yes"; fi
         if [ "${states[8]}" -eq 1 ]; then FP_CALCULATOR="yes"; fi
-        if [ "${states[9]}" -eq 1 ]; then FP_LIBREWOLF="yes"; fi
+        if [ "${states[9]}" -eq 1 ]; then FP_PAPERS="yes"; fi
+        if [ "${states[10]}" -eq 1 ]; then FP_LIBREWOLF="yes"; fi
     fi
 
-    export FP_DISCORD FP_STEAM FP_ZAPZAP FP_EXTENSION_MANAGER FP_GDM_SETTINGS FP_LOUPE FP_SHOWTIME FP_TEXT_EDITOR FP_CALCULATOR FP_LIBREWOLF
+    export FP_DISCORD FP_STEAM FP_ZAPZAP FP_EXTENSION_MANAGER FP_GDM_SETTINGS FP_LOUPE FP_SHOWTIME FP_TEXT_EDITOR FP_CALCULATOR FP_PAPERS FP_LIBREWOLF
 }
 
 # Join array elements with ", ".
@@ -407,6 +411,7 @@ confirm_setup() {
     [ "$FP_SHOWTIME" = "yes" ]          && fp_items+=("Showtime")
     [ "$FP_TEXT_EDITOR" = "yes" ]       && fp_items+=("Text Editor")
     [ "$FP_CALCULATOR" = "yes" ]        && fp_items+=("Calculator")
+    [ "$FP_PAPERS" = "yes" ]            && fp_items+=("Papers")
     [ "$FP_LIBREWOLF" = "yes" ]         && fp_items+=("LibreWolf")
 
     local repos_desc="None" sys_desc="None" svc_desc="None" app_desc="None" fp_desc="None"
@@ -487,6 +492,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     printf 'FP_SHOWTIME=%s\n'          "$FP_SHOWTIME"
     printf 'FP_TEXT_EDITOR=%s\n'       "$FP_TEXT_EDITOR"
     printf 'FP_CALCULATOR=%s\n'        "$FP_CALCULATOR"
+    printf 'FP_PAPERS=%s\n'            "$FP_PAPERS"
     printf 'FP_LIBREWOLF=%s\n'         "$FP_LIBREWOLF"
 else
     run_setup || return 1

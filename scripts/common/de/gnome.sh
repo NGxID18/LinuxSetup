@@ -41,34 +41,35 @@ if curl -fsSL --retry 2 --connect-timeout 10 --max-time 180 "$wallpapers_url" | 
         sudo chmod 755 "$wp_dest"
         sudo find "$wp_dest" -type f -exec chmod 644 {} +
 
-        wp_count=0
-        {
-            echo '<?xml version="1.0" encoding="UTF-8"?>'
-            echo '<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">'
-            echo '<wallpapers>'
-            for wp in "$wp_dest"/*; do
-                [ -f "$wp" ] || continue
-                wp_base="$(basename "$wp")"
-                case "${wp_base,,}" in
-                    *.jpg|*.jpeg|*.png|*.webp|*.svg|*.jxl|*.avif) ;;
-                    *) continue ;;
-                esac
-                wp_name="$(_xml_escape "${wp_base%.*}")"
-                wp_path="$(_xml_escape "$wp")"
-                echo '  <wallpaper deleted="false">'
-                echo "    <name>${wp_name}</name>"
-                echo "    <filename>${wp_path}</filename>"
-                echo '    <options>zoom</options>'
-                echo '  </wallpaper>'
-                wp_count=$((wp_count + 1))
-            done
-            echo '</wallpapers>'
-        } | sudo tee "$xml_file" > /dev/null
-        if [ "$wp_count" -gt 0 ]; then
+        wp_files=()
+        for wp in "$wp_dest"/*; do
+            [ -f "$wp" ] || continue
+            wp_base="$(basename "$wp")"
+            case "${wp_base,,}" in
+                *.jpg|*.jpeg|*.png|*.webp|*.svg|*.jxl|*.avif) wp_files+=("$wp") ;;
+            esac
+        done
+
+        if [ "${#wp_files[@]}" -gt 0 ]; then
+            {
+                echo '<?xml version="1.0" encoding="UTF-8"?>'
+                echo '<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">'
+                echo '<wallpapers>'
+                for wp in "${wp_files[@]}"; do
+                    wp_base="$(basename "$wp")"
+                    wp_name="$(_xml_escape "${wp_base%.*}")"
+                    wp_path="$(_xml_escape "$wp")"
+                    echo '  <wallpaper deleted="false">'
+                    echo "    <name>${wp_name}</name>"
+                    echo "    <filename>${wp_path}</filename>"
+                    echo '    <options>zoom</options>'
+                    echo '  </wallpaper>'
+                done
+                echo '</wallpapers>'
+            } | sudo tee "$xml_file" > /dev/null
             sudo chmod 644 "$xml_file"
             wallpapers_ok="yes"
         else
-            sudo rm -f "$xml_file"
             echo "  -> WARNING: No Supported Wallpaper Images Found In assets Archive. Skipping Wallpapers." >&2
         fi
     else

@@ -10,6 +10,7 @@ FP_LOUPE="${FP_LOUPE:-no}"
 FP_SHOWTIME="${FP_SHOWTIME:-no}"
 FP_TEXT_EDITOR="${FP_TEXT_EDITOR:-no}"
 FP_CALCULATOR="${FP_CALCULATOR:-no}"
+FP_PAPERS="${FP_PAPERS:-no}"
 FP_LIBREWOLF="${FP_LIBREWOLF:-no}"
 
 apps=()
@@ -22,6 +23,7 @@ if [ "$FP_LOUPE" = "yes" ];             then apps+=("org.gnome.Loupe"); fi
 if [ "$FP_SHOWTIME" = "yes" ];          then apps+=("org.gnome.Showtime"); fi
 if [ "$FP_TEXT_EDITOR" = "yes" ];       then apps+=("org.gnome.TextEditor"); fi
 if [ "$FP_CALCULATOR" = "yes" ];        then apps+=("org.gnome.Calculator"); fi
+if [ "$FP_PAPERS" = "yes" ];            then apps+=("org.gnome.Papers"); fi
 if [ "$FP_LIBREWOLF" = "yes" ];         then apps+=("io.gitlab.librewolf-community"); fi
 
 if [ "${#apps[@]}" -eq 0 ]; then

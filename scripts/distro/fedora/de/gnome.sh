@@ -31,9 +31,25 @@ done
 
 if [ "${#missing_pkgs[@]}" -gt 0 ]; then
     echo "==> Installing Minimal GNOME Packages: ${missing_pkgs[*]}"
-    sudo dnf install -y "${missing_pkgs[@]}"
+    sudo dnf --exclude=gnome-tour,malcontent-control install -y "${missing_pkgs[@]}"
 else
     echo "==> All Minimal GNOME Packages Are Already Installed. Skipping dnf."
+fi
+
+bloat_pkgs=(
+    gnome-tour
+    malcontent-control
+)
+installed_bloat=()
+for pkg in "${bloat_pkgs[@]}"; do
+    if rpm -q "$pkg" >/dev/null 2>&1; then
+        installed_bloat+=("$pkg")
+    fi
+done
+
+if [ "${#installed_bloat[@]}" -gt 0 ]; then
+    echo "==> Removing Unwanted GNOME Packages: ${installed_bloat[*]}"
+    sudo dnf remove -y "${installed_bloat[@]}"
 fi
 
 echo "==> Enabling GDM & Graphical Boot Target..."
