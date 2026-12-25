@@ -67,14 +67,16 @@ else
 fi
 
 # Grant LibreWolf and ZapZap full access to the user's home directory when installed.
+# Use --user overrides (also applies to --system apps) because Flatseal only reads
+# ~/.local/share/flatpak/overrides/ and does not display /var/lib/flatpak/overrides/.
 if [ "$FP_LIBREWOLF" = "yes" ] && flatpak info --system io.gitlab.librewolf-community >/dev/null 2>&1; then
     echo "==> Granting LibreWolf Access To Home Directory..."
-    sudo flatpak override --system --filesystem=home io.gitlab.librewolf-community
+    flatpak override --user --filesystem=home io.gitlab.librewolf-community
 fi
 
 if [ "$FP_ZAPZAP" = "yes" ] && flatpak info --system com.rtosta.zapzap >/dev/null 2>&1; then
     echo "==> Granting ZapZap Access To Home Directory..."
-    sudo flatpak override --system --filesystem=home com.rtosta.zapzap
+    flatpak override --user --filesystem=home com.rtosta.zapzap
 fi
 
 exit "$failed"
