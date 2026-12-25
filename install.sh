@@ -134,8 +134,8 @@ echo "==> Installation Complete! Reboot To Apply All Changes."
 # Repeat the MokManager reminder at the end so it is not buried in install logs.
 if [ "${GPU_DRIVER:-none}" = "nvidia" ] && command -v mokutil >/dev/null 2>&1; then
     mok_key="/etc/pki/akmods/certs/public_key.der"
-    if mokutil --sb-state 2>/dev/null | grep -i "enabled" >/dev/null && [ -f "$mok_key" ]; then
-        mok_status="$(mokutil --test-key "$mok_key" 2>&1 || true)"
+    if mokutil --sb-state 2>/dev/null | grep -i "enabled" >/dev/null && sudo test -f "$mok_key"; then
+        mok_status="$(sudo mokutil --test-key "$mok_key" 2>&1 || true)"
         if grep -qi "already in the enrollment request" <<< "$mok_status"; then
             echo ""
             echo "==> [SECURE BOOT REMINDER] After rebooting, in the blue MokManager screen:"

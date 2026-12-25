@@ -38,18 +38,19 @@ if mokutil --sb-state 2>/dev/null | grep -i "enabled" >/dev/null; then
     echo "==> Installing openssl For MOK Key Generation..."
     sudo dnf install -y openssl
 
-    if [ ! -f "$mok_key" ] || ! sudo test -f "$mok_priv"; then
+    if ! sudo test -f "$mok_key" || ! sudo test -f "$mok_priv"; then
         echo "==> Generating akmods MOK Signing Key..."
         sudo kmodgenca -a --force
         mok_generated="yes"
     fi
 
-    if [ ! -f "$mok_key" ] || ! sudo test -f "$mok_priv"; then
+    if ! sudo test -f "$mok_key" || ! sudo test -f "$mok_priv"; then
         echo "ERROR: Failed To Generate akmods MOK Key Pair In /etc/pki/akmods/." >&2
+        sudo ls -la /etc/pki/akmods /etc/pki/akmods/certs /etc/pki/akmods/private >&2 || true
         exit 1
     fi
 
-    mok_status="$(mokutil --test-key "$mok_key" 2>&1 || true)"
+    mok_status="$(sudo mokutil --test-key "$mok_key" 2>&1 || true)"
     if grep -qi "already enrolled" <<< "$mok_status"; then
         echo "==> akmods MOK Key Is Already Enrolled."
     elif grep -qi "already in the enrollment request" <<< "$mok_status"; then
@@ -72,7 +73,7 @@ if mokutil --sb-state 2>/dev/null | grep -i "enabled" >/dev/null; then
             echo "  -> mokutil --import failed (attempt ${attempt}/3)." >&2
         done
 
-        mok_status="$(mokutil --test-key "$mok_key" 2>&1 || true)"
+        mok_status="$(sudo mokutil --test-key "$mok_key" 2>&1 || true)"
         if [ "$mok_imported" != "yes" ] || ! grep -qiE "already enrolled|already in the enrollment request" <<< "$mok_status"; then
             echo "ERROR: Secure Boot MOK Key Enrollment Could Not Be Verified." >&2
             echo "       mokutil output: ${mok_status}" >&2
@@ -162,10 +163,10 @@ fi
 # akmods can exit 0 even when a build fails, so verify both module presence and signature.
 if ! modinfo -k "$latest_kver" nvidia >/dev/null 2>&1; then
     echo "ERROR: NVIDIA Kernel Module For ${latest_kver} Was Not Built." >&2
-    failed_log="$(find /var/cache/akmods/nvidia -maxdepth 1 -name '*.failed.log' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2- || true)"
-    if [ -n "$failed_log" ] && [ -r "$failed_log" ]; then
+    failed_log="$(sudo find /var/cache/akmods/nvidia -maxdepth 1 -name '*.failed.log' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2- || true)"
+    if [ -n "$failed_log" ] && sudo test -r "$failed_log"; then
         echo "Last 40 lines of ${failed_log}:" >&2
-        tail -n 40 "$failed_log" >&2
+        sudo tail -n 40 "$failed_log" >&2
     fi
     exit 1
 fi
