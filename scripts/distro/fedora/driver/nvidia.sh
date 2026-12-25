@@ -118,10 +118,13 @@ if [ "${#present_svcs[@]}" -gt 0 ]; then
 fi
 
 # Wait for any background akmods build triggered by %posttrans to avoid lock contention.
+# akmods.service uses Type=oneshot + RemainAfterExit=yes ("active (exited)" after boot),
+# so only wait while an akmods unit is activating/starting or akmods processes are running.
 waited=0
 akmods_timeout=600
 while [ "$waited" -lt "$akmods_timeout" ] && (
-    systemctl is-active --quiet akmods.service 2>/dev/null \
+    [ "$(systemctl show -p SubState --value akmods.service 2>/dev/null || true)" = "start" ] \
+    || systemctl list-units --type=service --state=activating --no-legend 'akmods*.service' 2>/dev/null | grep -q . \
     || pgrep -x akmods >/dev/null 2>&1 \
     || pgrep -x akmodsbuild >/dev/null 2>&1
 ); do
